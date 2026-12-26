@@ -25,6 +25,10 @@
             font-family: 'Montserrat', sans-serif;
         }
 
+        body.modal-open {
+            overflow: hidden;
+        }
+
         .container {
             width: 100%;
             max-width: 450px;
@@ -125,19 +129,24 @@
             100% { box-shadow: 0 0 0 0 rgba(0, 90, 54, 0); }
         }
 
-        /* POPUP MODAL TERIMA KASIH & SYARAT */
+        /* POPUP MODAL AWAL & TERIMA KASIH */
         .modal-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.88);
+            background: rgba(0, 0, 0, 0.92);
             display: none;
             justify-content: center;
             align-items: center;
             z-index: 999;
             padding: 20px;
+        }
+
+        /* Tampilkan modal awal langsung saat halaman dibuka */
+        #entryModal {
+            display: flex;
         }
 
         .modal-box {
@@ -149,7 +158,7 @@
             max-width: 370px;
             width: 100%;
             color: #fff;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.85);
             animation: fadeIn 0.25s ease-in-out;
         }
 
@@ -172,6 +181,21 @@
             line-height: 1.5;
         }
 
+        .step-label {
+            font-size: 12px;
+            color: #eee;
+            font-weight: 600;
+            margin-top: 6px;
+            margin-bottom: 4px;
+            text-align: left;
+        }
+
+        .step-divider {
+            border: none;
+            border-top: 1px solid #333;
+            margin: 14px 0;
+        }
+
         /* INTERACTIVE STAR RATING */
         .star-picker {
             display: flex;
@@ -181,7 +205,7 @@
         }
 
         .star-picker i {
-            font-size: 28px;
+            font-size: 30px;
             color: #444;
             cursor: pointer;
             transition: transform 0.15s ease, color 0.15s ease;
@@ -198,8 +222,9 @@
         .rating-feedback {
             font-size: 11.5px;
             min-height: 16px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             font-weight: 600;
+            color: #bbb;
         }
 
         .rating-feedback.error {
@@ -224,12 +249,11 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            margin-bottom: 10px;
             transition: opacity 0.2s, background-color 0.2s;
         }
 
         .modal-btn:disabled {
-            opacity: 0.45;
+            opacity: 0.4;
             cursor: not-allowed;
         }
 
@@ -254,7 +278,7 @@
             background: #2a2a2a;
             padding: 10px;
             border-radius: 8px;
-            margin-bottom: 12px;
+            margin-top: 10px;
             cursor: pointer;
         }
 
@@ -264,31 +288,20 @@
             cursor: pointer;
         }
 
-        .modal-btn-open {
-            background-color: #059669;
-            color: #fff;
-            display: none;
-            font-weight: 700;
+        .save-hint {
+            font-size: 11px;
+            color: #999;
+            margin-top: 6px;
         }
 
         .modal-btn-close {
             background-color: #bd9b4c;
             color: #121212;
             font-weight: 700;
-            margin-bottom: 0;
-        }
-
-        .modal-btn-cancel {
-            background-color: transparent;
-            color: #aaa;
-            border: 1px solid #444;
-            padding: 9px;
-            font-size: 12px;
-            margin-bottom: 0;
         }
     </style>
 </head>
-<body>
+<body class="modal-open">
 
 <div class="container">
 
@@ -310,7 +323,7 @@
                 <a href="https://wa.me/6287711237878" target="_blank" class="btn btn-wa">
                     <i class="fa-brands fa-whatsapp"></i> WhatsApp
                 </a>
-                <button onclick="downloadVCard()" class="btn btn-save" id="btnSaveContact">
+                <button onclick="downloadVCard(true)" class="btn btn-save" id="btnSaveContact">
                     <i class="fa-solid fa-address-card"></i> Simpan Kontak
                 </button>
             </div>
@@ -335,12 +348,12 @@
                 </a>
             </div>
 
-            <!-- TOMBOL KATALOG & PRICE LIST (WAJIB SAVE CONTACT + BINTANG 5) -->
+            <!-- TOMBOL KATALOG & PRICE LIST -->
             <div class="btn-row">
-                <button onclick="openProtectedLink('https://drive.google.com/drive/folders/1BiJChniBrsOKLaPIkOLoYbbay9mW0J18?usp=drive_link', 'Katalog')" class="btn btn-katalog">
+                <button onclick="openProtectedLink('https://drive.google.com/drive/folders/1BiJChniBrsOKLaPIkOLoYbbay9mW0J18?usp=drive_link')" class="btn btn-katalog">
                     <i class="fa-solid fa-book-open"></i> Katalog
                 </button>
-                <button onclick="openProtectedLink('https://drive.google.com/drive/folders/1uQF52nxNg2oZzvQJAEceqCzDi-bKaaiQ?usp=drive_link', 'Price List')" class="btn btn-pricelist">
+                <button onclick="openProtectedLink('https://drive.google.com/drive/folders/1uQF52nxNg2oZzvQJAEceqCzDi-bKaaiQ?usp=drive_link')" class="btn btn-pricelist">
                     <i class="fa-solid fa-file-invoice-dollar"></i> Price List
                 </button>
             </div>
@@ -359,33 +372,14 @@
 
 </div>
 
-<!-- MODAL POPUP TERIMA KASIH -->
-<div class="modal-overlay" id="thankYouModal">
+<!-- MODAL AWAL (OPSI B: REVIEW BINTANG 5 DAHULU, LALU SIMPAN KONTAK) -->
+<div class="modal-overlay" id="entryModal">
     <div class="modal-box">
-        <i class="fa-solid fa-circle-check" style="font-size: 45px; color: #25D366; margin-bottom: 15px;"></i>
-        <h3>Terima Kasih Telah Mengunjungi Halaman Contact SBS Frozen Food - PKP</h3>
-        <p>File kontak (.vcf) telah diunduh. Silakan buka file tersebut untuk menyimpannya ke ponsel Anda.</p>
-        <button class="modal-btn modal-btn-close" onclick="closeModal('thankYouModal')">
-            Tutup
-        </button>
-    </div>
-</div>
+        <h3>Selamat Datang di SBS Frozen Food</h3>
+        <p>Untuk membuka kartu nama digital, Katalog, dan Price List, silakan selesaikan 2 langkah berikut secara berurutan:</p>
 
-<!-- MODAL POPUP SYARAT (WAJIB SAVE CONTACT + RATING BINTANG 5) -->
-<div class="modal-overlay" id="requirementModal">
-    <div class="modal-box">
-        <h3 id="modalTitle">Akses Katalog & Price List</h3>
-        <p>Untuk membuka <span id="targetLabel">Katalog</span>, silakan selesaikan langkah wajib berikut:</p>
-
-        <!-- Langkah 1: Simpan Kontak -->
-        <button class="modal-btn" id="stepSaveBtn" onclick="handleModalSave()">
-            <i class="fa-solid fa-address-card"></i> 1. Simpan Kontak SBS
-        </button>
-
-        <!-- Langkah 2: Pilih Bintang 5 -->
-        <div style="font-size: 12px; color: #ddd; font-weight: 600; margin-top: 4px;">
-            2. Pilih Rating Bintang 5:
-        </div>
+        <!-- LANGKAH 1: REVIEW BINTANG 5 -->
+        <div class="step-label">1. Wajib Review Bintang 5 di Google</div>
         <div class="star-picker" id="starPicker">
             <i class="fa-solid fa-star" data-value="1"></i>
             <i class="fa-solid fa-star" data-value="2"></i>
@@ -395,187 +389,20 @@
         </div>
         <div class="rating-feedback" id="ratingFeedback">Pilih bintang 5 untuk melanjutkan</div>
 
-        <!-- Langkah 3: Buka Google Review -->
-        <button class="modal-btn modal-btn-review" id="stepReviewBtn" onclick="handleModalReview()" disabled>
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> 3. Kirim Review Bintang 5 di Google
+        <button class="modal-btn modal-btn-review" id="stepReviewBtn" onclick="handleEntryReview()" disabled>
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Kirim Review Bintang 5 di Google
         </button>
 
-        <!-- Langkah 4: Konfirmasi Checkbox -->
         <label class="confirm-check" id="confirmCheckWrapper">
-            <input type="checkbox" id="confirmReviewCheckbox" onchange="updateRequirementUI()">
+            <input type="checkbox" id="confirmReviewCheckbox" onchange="updateEntryUI()">
             <span>Saya sudah memberikan review <b>bintang 5</b> untuk SBS di Google Maps.</span>
         </label>
 
-        <!-- Tombol Lanjutkan -->
-        <button class="modal-btn modal-btn-open" id="proceedLinkBtn" onclick="proceedToTargetLink()" disabled>
-            <i class="fa-solid fa-lock-open"></i> Buka <span id="proceedLabel">Katalog</span>
+        <hr class="step-divider">
+
+        <!-- LANGKAH 2: SIMPAN KONTAK -->
+        <div class="step-label">2. Simpan Kontak SBS</div>
+        <button class="modal-btn" id="stepSaveBtn" onclick="handleEntrySave()" disabled>
+            <i class="fa-solid fa-address-card"></i> Simpan Kontak SBS
         </button>
-
-        <button class="modal-btn modal-btn-cancel" onclick="closeModal('requirementModal')">
-            Batal
-        </button>
-    </div>
-</div>
-
-<!-- Script vCard & Logika Proteksi Link -->
-<script>
-// Ganti dengan link langsung ke form Google Review bisnis Anda (jika tersedia)
-const GOOGLE_REVIEW_URL = 'https://maps.app.goo.gl/H7Swsbs2n3p2KEzL7';
-
-let hasSavedContact = false;
-let selectedRating = 0;
-let hasOpenedReview = false;
-let pendingTargetUrl = '';
-let pendingLabel = 'Katalog';
-
-// Inisialisasi klik bintang
-document.querySelectorAll('#starPicker i').forEach(star => {
-    star.addEventListener('click', function () {
-        selectedRating = parseInt(this.getAttribute('data-value'), 10);
-        updateStars(selectedRating);
-        updateRequirementUI();
-    });
-});
-
-function updateStars(rating) {
-    document.querySelectorAll('#starPicker i').forEach(star => {
-        const value = parseInt(star.getAttribute('data-value'), 10);
-        star.classList.toggle('active', value <= rating);
-    });
-}
-
-// Fungsi Mengunduh vCard
-function downloadVCard(showThankYou = true) {
-    hasSavedContact = true;
-    updateRequirementUI();
-
-    const vcard = `BEGIN:VCARD
-VERSION:3.0
-FN:ADMIN SBS
-ORG:Sumber Bintang Sejahtera
-TITLE:ADMIN
-TEL;TYPE=CELL:+6287711237878
-EMAIL;TYPE=INTERNET:salesbangka.sbs@gmail.com
-EMAIL;TYPE=INTERNET:sbsfood.id@gmail.com
-URL:https://instagram.com/sbsfrozen
-END:VCARD`;
-
-    const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8;' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'ADMIN_SBS.vcf';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
-    if (showThankYou) {
-        setTimeout(function() {
-            document.getElementById('thankYouModal').style.display = 'flex';
-        }, 500);
-    }
-}
-
-// Fungsi Membuka Link Katalog / Price List
-function openProtectedLink(targetUrl, label) {
-    pendingTargetUrl = targetUrl;
-    pendingLabel = label;
-
-    const isConfirmed = document.getElementById('confirmReviewCheckbox').checked;
-    if (hasSavedContact && selectedRating === 5 && hasOpenedReview && isConfirmed) {
-        window.open(targetUrl, '_blank');
-    } else {
-        document.getElementById('targetLabel').textContent = label;
-        document.getElementById('proceedLabel').textContent = label;
-        updateRequirementUI();
-        document.getElementById('requirementModal').style.display = 'flex';
-    }
-}
-
-function handleModalSave() {
-    downloadVCard(false);
-}
-
-function handleModalReview() {
-    if (selectedRating !== 5) return;
-    hasOpenedReview = true;
-    window.open(GOOGLE_REVIEW_URL, '_blank');
-    updateRequirementUI();
-}
-
-function proceedToTargetLink() {
-    const isConfirmed = document.getElementById('confirmReviewCheckbox').checked;
-    if (hasSavedContact && selectedRating === 5 && hasOpenedReview && isConfirmed && pendingTargetUrl) {
-        window.open(pendingTargetUrl, '_blank');
-        closeModal('requirementModal');
-    }
-}
-
-function updateRequirementUI() {
-    const saveBtn = document.getElementById('stepSaveBtn');
-    const feedback = document.getElementById('ratingFeedback');
-    const reviewBtn = document.getElementById('stepReviewBtn');
-    const checkWrapper = document.getElementById('confirmCheckWrapper');
-    const isConfirmed = document.getElementById('confirmReviewCheckbox').checked;
-    const proceedBtn = document.getElementById('proceedLinkBtn');
-
-    // Status Simpan Kontak
-    if (hasSavedContact) {
-        saveBtn.classList.add('done');
-        saveBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> 1. Kontak Sudah Disimpan';
-    }
-
-    // Status Rating Bintang
-    if (selectedRating === 0) {
-        feedback.textContent = 'Wajib pilih bintang 5 untuk melanjutkan';
-        feedback.className = 'rating-feedback';
-        reviewBtn.disabled = true;
-    } else if (selectedRating < 5) {
-        feedback.textContent = 'Wajib pilih bintang 5 untuk membuka ' + pendingLabel;
-        feedback.className = 'rating-feedback error';
-        reviewBtn.disabled = true;
-        hasOpenedReview = false;
-        document.getElementById('confirmReviewCheckbox').checked = false;
-    } else {
-        feedback.textContent = 'Terima kasih! Silakan kirim review di Google';
-        feedback.className = 'rating-feedback success';
-        reviewBtn.disabled = false;
-    }
-
-    // Status Buka Google Review
-    if (hasOpenedReview && selectedRating === 5) {
-        reviewBtn.classList.add('done');
-        reviewBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> 3. Google Review Sudah Dibuka';
-        checkWrapper.style.display = 'flex';
-    } else {
-        reviewBtn.classList.remove('done');
-        reviewBtn.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i> 3. Kirim Review Bintang 5 di Google';
-        checkWrapper.style.display = 'none';
-    }
-
-    // Status Tombol Akhir
-    if (hasSavedContact && selectedRating === 5 && hasOpenedReview) {
-        proceedBtn.style.display = 'flex';
-        proceedBtn.disabled = !isConfirmed;
-    } else {
-        proceedBtn.style.display = 'none';
-        proceedBtn.disabled = true;
-    }
-}
-
-function closeModal(modalId) {
-    document.getElementById(modalId).style.display = 'none';
-}
-
-// Peringatan jika pengguna belum menekan tombol Simpan Kontak sebelum meninggalkan halaman
-window.addEventListener('beforeunload', function (e) {
-    if (!hasSavedContact) {
-        const confirmationMessage = 'Anda belum menyimpan kontak SBS. Yakin ingin keluar?';
-        (e || window.event).returnValue = confirmationMessage;
-        return confirmationMessage;
-    }
-});
-</script>
-
-</body>
-</html>
+        <div class="save-
